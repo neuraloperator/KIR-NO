@@ -2,9 +2,9 @@
 
 # Coarse-to-Fine 3D MRI Reconstruction via Resolution-Agnostic Neural Operators
 
-> **Coarse-to-Fine 3D MRI Reconstruction via Resolution-Agnostic Neural Operators**
-> Jiayun Wang\*, Ram Daftari\*, Weijie Gan, Valentin Duruisseaux, Ruibo Wang, Armeet Singh Jatyani, Boris Bonev, Anima Anandkumar
-> *NeurIPS 2026* (\* equal contribution)
+> **Coarse-to-Fine 3D MRI Reconstruction via Resolution-Agnostic Neural Operators** \
+> Jiayun Wang, Ram Daftari, Weijie Gan, Valentin Duruisseaux, Ruibo Wang, Armeet Singh Jatyani, Boris Bonev, Anima Anandkumar \
+> *NeurIPS 2026*
 
 ![teaser](docs/teaser.png)
 
