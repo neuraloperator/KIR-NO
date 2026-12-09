@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>KIR-NO: Coarse-to-Fine 3D MRI Reconstruction via Resolution-Agnostic Neural Operators</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="KIR-NO: train 3D MRI reconstruction at low resolution, deploy zero-shot at full resolution with resolution-agnostic neural operators. NeurIPS 2026.">
+<meta property="og:title" content="Coarse-to-Fine 3D MRI Reconstruction via Resolution-Agnostic Neural Operators">
+<meta property="og:description" content="Train at low resolution, deploy zero-shot at full resolution. NeurIPS 2026.">
+<meta property="og:image" content="https://neuraloperator.github.io/KIR-NO/static/images/teaser.jpg">
+<meta property="og:url" content="https://neuraloperator.github.io/KIR-NO/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&family=Noto+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#16191C;--ink:#E6E9EC;--mute:#9AA3AB;--line:#2C3136;--btn:#2F363D;--btnh:#3B444D;--card:#FBF8F3;--code:#23282D;--red:#EF5B50;--blue:#6FA3D8;--amber:#E0A458;--grey:#8B949E}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 "Noto Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Google Sans","Noto Sans",system-ui,sans-serif;font-weight:500;letter-spacing:-.01em;text-wrap:balance}
+a{color:inherit}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:760px;margin:0 auto;padding-left:20px;padding-right:20px}
+.wide{max-width:1000px;margin:0 auto;padding-left:20px;padding-right:20px}
+section{padding-top:38px;padding-bottom:38px}
+section>:last-child{margin-bottom:0}
+h2{font-size:32px;line-height:1.15;margin:0 0 20px}
+p{margin:0 0 16px}
+figure{margin:32px 0}
+figcaption{font-size:14px;line-height:1.55;color:var(--mute);text-align:center;margin:12px auto 0;max-width:680px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{text-align:center;padding:56px 20px 8px}
+.hero h1{font-size:clamp(30px,4.6vw,48px);line-height:1.12;margin:0 auto 22px;max-width:920px}
+.authors{font-size:17px;line-height:1.7;margin:0 auto 4px;max-width:820px}
+.authors span{white-space:nowrap}
+.affil{display:flex;flex-wrap:wrap;justify-content:center;column-gap:14px;font-size:15px;color:var(--ink);margin:0 auto 2px;max-width:820px}
+.affil span{white-space:nowrap}
+.eq{font-size:13px;color:var(--mute);margin:0 0 14px}
+.venue{font-family:"Google Sans","Noto Sans",sans-serif;font-size:20px;font-weight:500;margin:0 0 18px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;background:var(--btn);color:var(--ink);text-decoration:none;font-size:15px;transition:background .15s}
+.btn:hover{background:var(--btnh)}
+.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn svg{width:16px;height:16px;flex:none}
+</style>
+<header class="hero">
+  <h1>Coarse-to-Fine 3D MRI Reconstruction via Resolution-Agnostic Neural Operators</h1>
+  <p class="authors">
+    <span>Jiayun Wang<sup>1*</sup></span>,
+    <span>Ram Daftari<sup>2,3*</sup></span>,
+    <span>Weijie Gan<sup>4</sup></span>,
+    <span>Valentin Duruisseaux<sup>2</sup></span>,
+    <span>Ruibo Wang<sup>5</sup></span>,
+    <span>Armeet Singh Jatyani<sup>2</sup></span>,
+    <span>Boris Bonev<sup>6</sup></span>,
+    <span>Anima Anandkumar<sup>2</sup></span>
+  </p>
+  <p class="affil"><span><sup>1</sup>Georgia Tech</span><span><sup>2</sup>Caltech</span><span><sup>3</sup>IIT Kanpur</span><span><sup>4</sup>Washington University in St. Louis</span><span><sup>5</sup>TU Delft</span><span><sup>6</sup>NVIDIA</span></p>
+  <p class="eq"><sup>*</sup>Equal contribution</p>
+  <p class="venue">NeurIPS 2026</p>
+  <nav class="links" aria-label="Paper links">
+    <a class="btn" href="https://arxiv.org/pdf/2611.14979"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>PDF</a>
+    <a class="btn" href="https://arxiv.org/abs/2611.14979"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 4l14 16M19 4l-5.5 6.3M10.5 13.7L5 20"/></svg>arXiv</a>
+    <a class="btn" href="https://github.com/neuraloperator/KIR-NO"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Code</a>
+    <a class="btn" href="static/KIR-NO_poster.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Poster</a>
+    <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1"/></svg>BibTeX</a>
+  </nav>
+</header>
+
+<style>
+.teaser{margin-top:36px;margin-bottom:38px}
+.teaser video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:10px;border:1px solid var(--line)}
+</style>
+<figure class="wide teaser">
+  <video id="teaser" autoplay muted loop playsinline preload="auto" poster="static/images/teaser.jpg" width="1920" height="1080" aria-label="Left: undersampled 3D k-space drawn as a rotating cut-away box, colour showing phase and brightness showing log magnitude. Right: the reconstructed 3D knee volume.">
+    <source src="static/videos/kspace_to_volume.mp4" type="video/mp4">
+  </video>
+</figure>
+
+<section class="wrap" id="abstract">
+  <h2>Abstract</h2>
+  <p>Deep-learning-based 3D MRI reconstruction is limited in practice by the GPU memory and compute cost of full-volume training; 3D acquisitions are thus most often reconstructed by 2D models applied slice-by-slice and then stacked, which ignores through-plane (stacking-axis) structure. We reconstruct in full 3D and ask whether a model can be trained at low resolution (fast and memory-feasible) yet deployed at higher resolution. This coarse-to-fine strategy needs reliable cross-resolution performance, but standard networks are resolution-specific and degrade substantially when evaluated outside the training setting. We therefore use resolution-agnostic neural operators (NOs) and propose <b>KIR-NO</b> (<i>k</i>-space-to-Image Reconstruction Neural Operator), a discretization-agnostic framework for accelerated 3D MRI reconstruction. KIR-NO is trained with full backpropagation on low-resolution volumes and applied zero-shot to higher-resolution volumes at inference.</p>
+  <p>Its core building block is a 3D neural operator based on discrete-continuous convolutions: convolutional filters are parameterized in a continuous basis and sampled at arbitrary voxel resolutions while preserving the local inductive bias of convolution. KIR-NO integrates these learned operators with physics-based consistency: a <i>k</i>-space neural-operator head first refines the undersampled Fourier measurements, and image-space neural-operator cascades then refine the reconstruction through interleaved data-consistency updates. Across 3D knee and brain MRI benchmarks, KIR-NO improves over classical and CNN baselines: it improves over a state-of-the-art 3D CNN by 2.2&nbsp;dB PSNR at half resolution under 4× acceleration on SKM-TEA, with gains persisting at 8× and 16×. Together, these results show that resolution-agnostic operators make coarse-to-fine 3D MRI reconstruction (cheap low-resolution training with high-resolution deployment) practical across anatomies.</p>
+</section>
+
+<section class="wrap" id="idea">
+  <h2>Train coarse, deploy fine</h2>
+  <p>Training in full 3D does not fit in memory: one training step at 512×512×320 runs out of memory on a GH200 GPU, for a 3D CNN and for KIR-NO alike. So we train at low resolution and reconstruct at high resolution.</p>
+  <p>A CNN cannot do this reliably. Its kernel spans a fixed number of voxels, so as resolution rises its receptive field shrinks relative to the anatomy. KIR-NO learns each kernel as a continuous function and samples it at the target voxel spacing, so the same learned weights cover the same anatomy at every resolution.</p>
+  <figure>
+    <div class="card"><img src="static/images/method.webp" width="1800" height="1035" loading="lazy" alt="The same knee region at low, mid and high resolution. A blue box marks the CNN's receptive field, which shrinks as resolution rises; a red box marks the neural operator's, which keeps the same physical size. Below, the CNN kernel is 12×12×12 at every resolution, while the neural operator's kernel is sampled at 6×6×6, 12×12×12 and 24×24×24."></div>
+  </figure>
+</section>
+
+<section class="wrap" id="method">
+  <h2>KIR-NO</h2>
+  <p>A <i>k</i>-space neural operator first fills in the undersampled measurements. After an inverse Fourier transform, image-space neural operators and data-consistency updates refine the reconstruction. Every operator is built from 3D discrete-continuous (DISCO) convolutions based on a new piecewise-linear basis defined in spherical coordinates.</p>
+  <figure>
+    <div class="card"><img src="static/images/pipeline.webp" width="1800" height="544" loading="lazy" alt="KIR-NO pipeline: subsampled k-space measurement, k-space neural operator, inverse Fourier transform, then cascades of image-space neural operators with data consistency, ending in the reconstructed knee volume."></div>
+  </figure>
+</section>
+
+<style>
+.finding{font-size:17px}
+.chart{position:relative;height:380px;margin-top:8px}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart text{font-family:"Noto Sans",system-ui,sans-serif;font-size:14px;fill:var(--mute)}
+@media (max-width:600px){.chart{height:320px}}
+</style>
+<section class="wrap" id="results">
+  <h2>Results</h2>
+  <p class="finding">Trained at half resolution and tested zero-shot at full resolution, KIR-NO is <b>3.0&nbsp;dB</b> better than a 3D CNN on SKM-TEA knee MRI.</p>
+  <figure>
+    <div class="chart" id="sr" role="img" aria-label="PSNR against test resolution, all models trained at half resolution on SKM-TEA at 4 times acceleration. KIR-NO: 29.64, 36.54 and 38.36 dB at quarter, half and full resolution. 3D CNN: 30.08, 34.31, 35.32. Diffusion: 26.99, 32.42, 35.02. L1-wavelet: 26.62, 29.82, 34.47."><svg></svg></div>
+  </figure>
+  <p>Representative slices with each model trained and tested at half resolution (slice-wise PSNR reported in dB).</p>
+</section>
+
+<style>
+.recon{margin-top:32px}
+#knee{margin-top:0}
+.rhead{font-family:"Google Sans","Noto Sans",sans-serif;font-size:17px;font-weight:500;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.col{font-size:14px;color:var(--mute);text-align:center;line-height:1.3;padding-bottom:2px}
+.col.k{color:var(--red);font-weight:600}
+.cell{position:relative;aspect-ratio:1;background:#000;border-radius:4px;overflow:hidden}
+.cell img{width:100%;height:100%;object-fit:cover}
+.psnr{position:absolute;left:6px;top:4px;font-size:clamp(11px,1.6vw,15px);color:#fff;text-shadow:0 0 3px #000,0 0 6px #000}
+.errlab{display:flex;align-items:center;justify-content:center;aspect-ratio:1;font-size:14px;color:var(--mute);text-align:center}
+.cbar{grid-column:2/5;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:2px}
+.cbar img{height:10px;width:100%;border-radius:2px}
+</style>
+<section class="wide" id="reconstructions" style="padding-top:0">
+  <div class="recon" id="knee"></div>
+  <div class="recon" id="brain"></div>
+</section>
+
+<style>
+.bibhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.bibhead h2{margin:0}
+.bib{background:var(--code);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+.bib pre{padding:16px 18px;margin:0;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);width:max-content}
+.copy{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--btn);color:var(--ink);font:14px "Noto Sans",sans-serif;cursor:pointer}
+.copy:hover{background:var(--btnh)}
+.copy:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+footer{max-width:760px;margin:38px auto 0;padding:24px 20px 48px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);text-align:center}
+</style>
+<section class="wrap" id="bibtex">
+  <div class="bibhead"><h2>BibTeX</h2><button class="copy" id="copy" type="button">Copy</button></div>
+  <div class="bib">
+<pre id="bibtext">@inproceedings{wang2026kirno,
+  author    = {Jiayun Wang and Ram Daftari and Weijie Gan and Valentin Duruisseaux and Ruibo Wang and Armeet Singh Jatyani and Boris Bonev and Anima Anandkumar},
+  title     = {Coarse-to-Fine 3D MRI Reconstruction via Resolution-Agnostic Neural Operators},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2026},
+  eprint    = {2611.14979},
+  archivePrefix = {arXiv}
+}</pre>
+  </div>
+</section>
+
+<footer>
+  This work is supported in part by ONR (MURI grant N000142312654 and N000142012786), the Caltech SURF program, the Bren endowed chair and the AI2050 senior fellow program at Schmidt Sciences.
+</footer>
+
+<script>
+{
+  // ---------- reconstructions ----------
+  const sets = {
+    knee:  {title: "Knee (SKM-TEA)", vmax: "0.25", psnr: {cnn2d: "28.2", cnn3d: "27.4", kirno: "29.8"}},
+    brain: {title: "Brain (BraTS)",  vmax: "0.1",  psnr: {cnn2d: "36.7", cnn3d: "36.0", kirno: "39.9"}}
+  };
+  const cols = [["gt", "Ground truth"], ["cnn2d", "2D CNN"], ["cnn3d", "3D CNN"], ["kirno", "KIR-NO"]];
+  for (const [id, s] of Object.entries(sets)) {
+    const head = cols.map(([k, n]) => `<div class="col${k === "kirno" ? " k" : ""}">${n}</div>`).join("");
+    const top = cols.map(([k, n]) => `<div class="cell"><img src="static/images/${id}_${k}.webp" width="556" height="556" loading="lazy" alt="${n} ${id} slice">${s.psnr[k] ? `<span class="psnr">${s.psnr[k]}</span>` : ""}</div>`).join("");
+    const err = cols.map(([k, n]) => k === "gt" ? `<div class="errlab">Error map</div>` : `<div class="cell"><img src="static/images/${id}_${k}_err.webp" width="556" height="556" loading="lazy" alt="${n} error map, ${id}"></div>`).join("");
+    const bar = `<div></div><div class="cbar"><span>0</span><img src="static/images/colorbar.png" alt=""><span>${s.vmax}</span></div>`;
+    document.getElementById(id).innerHTML = `<p class="rhead">${s.title}</p><div class="grid">${head}${top}${err}${bar}</div>`;
+  }
+
+  // ---------- zero-shot super-resolution chart ----------
+  const xs = ["Quarter (128)", "Half (256)", "Full (512)"];
+  const xsShort = ["128", "256", "512"];
+  const series = [
+    {name: "L1-wavelet", short: "L1-wav.", c: "var(--grey)",  w: 2,   y: [26.62, 29.82, 34.47]},
+    {name: "Diffusion",  short: "Diffusion", c: "var(--amber)", w: 2,   y: [26.99, 32.42, 35.02]},
+    {name: "3D CNN",     short: "3D CNN",  c: "var(--blue)",  w: 2,   y: [30.08, 34.31, 35.32]},
+    {name: "KIR-NO",     short: "KIR-NO",  c: "var(--red)",   w: 3.5, y: [29.64, 36.54, 38.36]}
+  ];
+  const box = document.getElementById("sr"), svg = box.querySelector("svg");
+  const draw = () => {
+    const W = box.clientWidth, H = box.clientHeight, narrow = W < 520;
+    if (W < 200 || H < 150) return;
+    const m = {l: 40, r: narrow ? 78 : 96, t: 26, b: narrow ? 46 : 34};
+    const pw = W - m.l - m.r, ph = H - m.t - m.b, y0 = 26, y1 = 40;
+    const X = i => m.l + pw * (0.06 + 0.88 * i / 2);
+    const Y = v => m.t + ph * (1 - (v - y0) / (y1 - y0));
+    let g = "";
+    const band = pw * 0.2;
+    g += `<rect x="${X(1) - band / 2}" y="${m.t}" width="${band}" height="${ph}" fill="#ffffff" fill-opacity=".05"/>`;
+    g += `<text x="${X(1)}" y="${m.t + 18}" text-anchor="middle">trained here</text>`;
+    for (let v = y0; v <= y1; v += narrow ? 4 : 2) {
+      g += `<line x1="${m.l}" x2="${W - m.r + 8}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ffffff" stroke-opacity=".07"/>`;
+      g += `<text x="${m.l - 8}" y="${Y(v) + 5}" text-anchor="end">${v}</text>`;
+    }
+    g += `<text x="${m.l - 30}" y="${m.t - 14}" text-anchor="start">PSNR (dB)</text>`;
+    xs.forEach((t, i) => { g += `<text x="${X(i)}" y="${H - m.b + 24}" text-anchor="middle">${narrow ? xsShort[i] : t}</text>`; });
+    if (narrow) g += `<text x="${m.l + pw / 2}" y="${H - 6}" text-anchor="middle">test resolution</text>`;
+    for (const s of series) {
+      g += `<polyline points="${s.y.map((v, i) => `${X(i)},${Y(v)}`).join(" ")}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      g += s.y.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="${s.w > 3 ? 5 : 3.5}" fill="${s.c}"/>`).join("");
+    }
+    // end labels, nudged apart so none overlap
+    const labs = series.map(s => ({s, y: Y(s.y[2])})).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 17) labs[i].y = labs[i - 1].y + 17;
+    for (const L of labs) {
+      const bold = L.s.name === "KIR-NO";
+      g += `<text x="${X(2) + 12}" y="${L.y + 5}" style="fill:${L.s.c};font-weight:${bold ? 600 : 400}">${narrow ? L.s.short : L.s.name}</text>`;
+    }
+    // the gap at full resolution
+    const ax = X(2) - 16, ya = Y(38.36) + 7, yb = Y(35.32) - 7;
+    g += `<line x1="${ax}" x2="${ax}" y1="${ya}" y2="${yb}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    g += `<path d="M${ax - 4},${ya + 6}L${ax},${ya}L${ax + 4},${ya + 6}M${ax - 4},${yb - 6}L${ax},${yb}L${ax + 4},${yb - 6}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+    const kirY = labs.find(L => L.s.name === "KIR-NO").y;
+    g += narrow
+      ? `<text x="${X(2) + 12}" y="${kirY + 23}" style="fill:var(--ink);font-weight:600">+3.0 dB</text>`
+      : `<text x="${ax - 8}" y="${(ya + yb) / 2 + 5}" text-anchor="end" style="fill:var(--ink);font-weight:600">+3.0 dB</text>`;
+    svg.innerHTML = g;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(box);
+
+  // ---------- teaser video: no autoplay for reduced motion ----------
+  const vid = document.getElementById("teaser");
+  if (vid && matchMedia("(prefers-reduced-motion: reduce)").matches) { vid.removeAttribute("autoplay"); vid.pause(); vid.controls = true; }
+
+  // ---------- copy BibTeX ----------
+  const btn = document.getElementById("copy");
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById("bibtext").textContent);
+      btn.textContent = "Copied";
+    } catch (e) {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById("bibtext"));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      btn.textContent = "Selected";
+    }
+    setTimeout(() => { btn.textContent = "Copy"; }, 1600);
+  });
+}
+</script>
+</body>
+</html>
