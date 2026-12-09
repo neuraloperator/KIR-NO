@@ -1,0 +1,35 @@
+defaults:
+  - kno:default
+  - _self_
+
+model:
+  radius_cutoff: 0.08
+  kernel_shape: [5, 5, 5]
+  basis_type: piecewise_linear3d
+  in_shape: [128, 128, 80]
+  num_cascades: 1
+  pools: 4
+  chans: 18
+
+trainer:
+  max_epochs: 200
+  accelerator: gpu
+  devices: 1
+  num_nodes: 1
+  precision: "32-true"
+  strategy: ddp
+
+optimizer:
+  lr: 1.0e-3
+
+dataset:
+  root_dir: ???
+  num_workers: 8
+
+val_dataset:
+  root_dir: ???
+  num_workers: 4
+
+logging:
+  project: ???
+  name: ???
