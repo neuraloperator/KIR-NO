@@ -1,10 +1,7 @@
-[![arXiv](https://img.shields.io/badge/arXiv-2611.14979-b31b1b.svg?style=flat-square&logo=arxiv)](https://arxiv.org/abs/2611.14979)
-
-
 # Coarse-to-Fine 3D MRI Reconstruction via Resolution-Agnostic Neural Operators
 
-[[Project website]](https://pwang.pw/kirno)
-
+[![Project Page](https://shields.io)](https://pwang.pw/kirno)
+[![arXiv](https://img.shields.io/badge/arXiv-2611.14979-b31b1b.svg?style=flat-square&logo=arxiv)](https://arxiv.org/abs/2611.14979)
 
 > **Coarse-to-Fine 3D MRI Reconstruction via Resolution-Agnostic Neural Operators** \
 > Jiayun Wang, Ram Daftari, Weijie Gan, Valentin Duruisseaux, Ruibo Wang, Armeet Singh Jatyani, Boris Bonev, Anima Anandkumar \
