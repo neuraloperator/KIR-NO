@@ -1,6 +1,6 @@
 # Coarse-to-Fine 3D MRI Reconstruction via Resolution-Agnostic Neural Operators
 
-[![Project Page](https://shields.io)](https://pwang.pw/kirno)
+[![Project Website](https://img.shields.io/badge/Project-Website-2563eb.svg?style=flat-square&logo=googlechrome&logoColor=white)](https://pwang.pw/kirno)
 [![arXiv](https://img.shields.io/badge/arXiv-2611.14979-b31b1b.svg?style=flat-square&logo=arxiv)](https://arxiv.org/abs/2611.14979)
 
 > **Coarse-to-Fine 3D MRI Reconstruction via Resolution-Agnostic Neural Operators** \
